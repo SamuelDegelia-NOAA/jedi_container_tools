@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Open a shell in the long-running JEDI dev container (starts it if needed).
 # Run it in as many WSL terminals as you like; each gets its own shell.
-#   jedi-dev.sh          -> shell in ~/work
+#   jedi-dev.sh          -> shell in the matching folder if run from under ~/jedi, else in ~/work
 #   jedi-dev.sh --reset  -> remove the container (keeps your source and the home volume)
 set -euo pipefail
 
