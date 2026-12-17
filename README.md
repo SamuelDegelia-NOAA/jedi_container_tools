@@ -11,8 +11,7 @@ The full setup guide, from requesting WSL through building and testing i-jedi, i
 | --- | --- | --- |
 | `Dockerfile` | | Builds the `jedi-dev` image: the i-jedi image plus a user matching your WSL user, the GitHub CLI and a few common tools |
 | `jedi-dev.sh` | WSL | Starts the `jedi-dev` container if needed and opens a shell in it. `--reset` recreates the container |
-| `build_ijedi.sh` | Container | Full i-jedi bundle build into `./build` |
-| `build_ijedi_load_container.sh` | WSL or container | Starts the container if needed and builds i-jedi inside it. `--fast` builds only i-jedi against the prebuilt libraries in `/opt/jedi`; `JOBS=n` sets make parallelism |
+| `build_ijedi.sh` | Container | Builds i-jedi into `./build`. Full bundle build by default; `--fast` builds only i-jedi against the prebuilt libraries in `/opt/jedi`; `JOBS=n` sets make parallelism |
 | `refresh_jedi_container.sh` | WSL | Pulls the latest weekly base image, rebuilds `jedi-dev` and replaces the container |
 
 ## Quick start
@@ -44,11 +43,11 @@ These environment variables change the defaults:
 | Variable | Used by | Default |
 | --- | --- | --- |
 | `JEDI_WORK` | `jedi-dev.sh` | `~/jedi`, the folder shared with the container |
-| `JEDI_CONTAINER` | `jedi-dev.sh`, `build_ijedi_load_container.sh` | `jedi-dev`, the container name |
+| `JEDI_CONTAINER` | `jedi-dev.sh` | `jedi-dev`, the container name |
 | `JEDI_IMAGE` | `jedi-dev.sh` | `jedi-dev:latest` |
 | `JEDI_HOMEVOL` | `jedi-dev.sh` | `jedi-home`, the Docker volume for the container's home folder |
 | `JEDI_DOCKER_ARGS` | `jedi-dev.sh` | none; extra `docker run` options, such as more `-v` mounts |
 | `JEDI_DOCKER_DIR` | `refresh_jedi_container.sh` | the folder containing the script; set it to use your own copy of the Dockerfile |
-| `JOBS` | `build_ijedi_load_container.sh` | `4` |
+| `JOBS` | `build_ijedi.sh` | `4` |
 
 Changes to `JEDI_WORK`, `JEDI_HOMEVOL` or `JEDI_DOCKER_ARGS` take effect after `jedi-dev.sh --reset`.
