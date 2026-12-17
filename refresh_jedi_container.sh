@@ -1,6 +1,6 @@
 #!/bin/bash
 # Refresh the jedi-dev image with the latest weekly i-jedi build of the JEDI libraries.
-# Run from WSL (NOT THE CONTAINER). Your code, home volume and Claude settings are kept.
+# Run from WSL (NOT THE CONTAINER). Your code and the container's home volume are kept.
 set -euo pipefail
 
 if [ "$(hostname)" = "jedi-dev" ]; then
@@ -8,8 +8,8 @@ if [ "$(hostname)" = "jedi-dev" ]; then
   exit 1
 fi
 
-DOCKER_DIR="${JEDI_DOCKER_DIR:-$HOME/docker}"
-[ -f "$DOCKER_DIR/Dockerfile" ] || DOCKER_DIR="$HOME/jedi-docker"
+# The Dockerfile sits next to this script in the jedi_container_tools clone
+DOCKER_DIR="${JEDI_DOCKER_DIR:-$(dirname "$(readlink -f "$0")")}"
 
 # Pull the latest base image and rebuild jedi-dev on top of it
 docker pull ghcr.io/noaa-emc/i-jedi:latest

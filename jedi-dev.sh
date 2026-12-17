@@ -8,7 +8,8 @@ set -euo pipefail
 IMAGE="${JEDI_IMAGE:-jedi-dev:latest}"
 NAME="${JEDI_CONTAINER:-jedi-dev}"
 WORK="${JEDI_WORK:-$HOME/jedi}"          # source + builds, on the WSL filesystem
-HOMEVOL="${JEDI_HOMEVOL:-jedi-home}"     # persists Claude login, history, dotfiles
+HOMEVOL="${JEDI_HOMEVOL:-jedi-home}"     # persists logins, history, dotfiles
+EXTRA_ARGS="${JEDI_DOCKER_ARGS:-}"       # optional extra "docker run" options, e.g. more -v mounts
 CUSER="$(id -un)"
 
 if [[ "${1:-}" == "--reset" ]]; then
@@ -21,10 +22,13 @@ mkdir -p "$WORK"
 
 if ! docker container inspect "$NAME" >/dev/null 2>&1; then
   docker run -d --name "$NAME" --hostname "$NAME" \
+    --restart unless-stopped \
     --user "$(id -u):$(id -g)" \
     -v "$HOMEVOL:/home/$CUSER" \
     -v "$WORK:/home/$CUSER/work" \
+    -v "$WORK:$WORK" \
     --shm-size=2g \
+    $EXTRA_ARGS \
     "$IMAGE" sleep infinity >/dev/null
 fi
 
@@ -32,4 +36,11 @@ if [[ "$(docker container inspect -f '{{.State.Running}}' "$NAME")" != "true" ]]
   docker start "$NAME" >/dev/null
 fi
 
-exec docker exec -it -w "/home/$CUSER/work" "$NAME" bash -l
+# Open in the same folder if we're under $WORK on the host (it's mounted at the
+# same path inside), else in ~/work.
+CDIR="/home/$CUSER/work"
+case "$PWD/" in
+  "$WORK"/*) CDIR="$PWD" ;;
+esac
+
+exec docker exec -it -w "$CDIR" "$NAME" bash -l

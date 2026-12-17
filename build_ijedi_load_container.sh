@@ -2,9 +2,9 @@
 # Build i-jedi in the jedi-dev container (laptop version of the Ursa build script).
 # Copy into the top of an i-jedi clone under ~/jedi (e.g. ~/jedi/i-jedi) and run it
 # from the WSL host or from inside the container. The build goes in ./build.
-#   ./build_container.sh          full bundle build, like on Ursa
-#   ./build_container.sh --fast   build only i-jedi against the prebuilt JEDI in /opt/jedi
-#   JOBS=6 ./build_container.sh   make parallelism (default 4)
+#   ./build_ijedi_load_container.sh          full bundle build, like on Ursa
+#   ./build_ijedi_load_container.sh --fast   build only i-jedi against the prebuilt JEDI in /opt/jedi
+#   JOBS=6 ./build_ijedi_load_container.sh   make parallelism (default 4)
 set -eu
 
 CONTAINER="${JEDI_CONTAINER:-jedi-dev}"
@@ -37,11 +37,6 @@ if [ "${1:-}" = "--fast" ]; then
   FAST_FLAGS=(-DBUILD_JEDI=OFF -DCMAKE_PREFIX_PATH=/opt/jedi)
 fi
 
-if [ ! -d bundle/mist ]; then
-  echo "Error: bundle/mist is missing. Clone it on the WSL host first:" >&2
-  echo "  git clone -b develop https://github.com/JCSDA-internal/mist.git bundle/mist" >&2
-  exit 1
-fi
 command -v ecbuild >/dev/null || { echo "Error: ecbuild not found; the JEDI environment didn't load." >&2; exit 1; }
 
 # Build

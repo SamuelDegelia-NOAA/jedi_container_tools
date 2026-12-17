@@ -1,10 +1,10 @@
-# Local JEDI dev image: i-jedi's CI image + a user matching your WSL UID + Claude Code.
+# Local JEDI dev image: i-jedi's CI image + a user matching your WSL UID.
 #   Fast path (default): prebuilt JEDI libs in /opt/jedi, rebuilt weekly from i-jedi develop.
 #   Full path: --build-arg BASE=noaaepic/ubuntu26.04-gcc14-openmpi5.0.10:v2.2-jedi-bundle
 ARG BASE=ghcr.io/noaa-emc/i-jedi:latest
 FROM ${BASE}
 
-ARG USERNAME=sam
+ARG USERNAME=dev
 ARG UID=1000
 ARG GID=1000
 
@@ -46,8 +46,6 @@ RUN { \
 USER ${USERNAME}
 WORKDIR /home/${USERNAME}
 
-# Claude Code (native installer; auto-updates into ~/.local/share/claude)
-RUN curl -fsSL https://claude.ai/install.sh | bash
 ENV PATH=/home/${USERNAME}/.local/bin:${PATH}
 
 CMD ["/bin/bash", "-l"]
